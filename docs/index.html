@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProtocolLint — pre-flight checks for Opentrons Flex protocols</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%2314213d%22/%3E%3Ccircle cx=%2211%22 cy=%2216%22 r=%224%22 fill=%22%239fe3d9%22/%3E%3Ccircle cx=%2221%22 cy=%2216%22 r=%224%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<meta name="description" content="Catch dead-volume, overflow, tip and deck errors in Opentrons Flex protocols before a run. Runs entirely in your browser.">
+<style>
+:root{--ink:#14213d;--muted:#5b6478;--line:#d9dee7;--bg:#f6f7f9;--card:#fff;--teal:#0f766e;--teal-soft:#e6f4f2;
+--err:#b42318;--err-soft:#fdecea;--warn:#a15c07;--warn-soft:#fff4e0;--info:#1d4ed8;--info-soft:#e8efff;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,"Segoe UI",Inter,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--ink);color:#fff;padding:18px 28px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;letter-spacing:.01em}
+header p{margin:0;color:#c9d1e3;font-size:13px}
+header a{color:#9fe3d9;margin-left:auto;font-size:13px}
+main{max-width:1320px;margin:0 auto;padding:20px 24px 40px;display:grid;grid-template-columns:minmax(360px,5fr) 7fr;gap:20px}
+@media(max-width:960px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,button,label.btn{font:inherit;border:1px solid var(--line);border-radius:6px;padding:7px 10px;background:#fff;color:var(--ink);cursor:pointer}
+button.primary{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:wait}
+textarea{width:100%;height:440px;margin-top:10px;font:12.5px/1.45 var(--mono);border:1px solid var(--line);border-radius:6px;padding:10px;resize:vertical;color:var(--ink)}
+.hint{color:var(--muted);font-size:12px;margin-top:8px}
+.status{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{padding:4px 10px;border-radius:999px;font-weight:700;font-size:13px}
+.pill.pass{background:var(--teal-soft);color:var(--teal)}.pill.fail{background:var(--err-soft);color:var(--err)}.pill.idle{background:#eef0f4;color:var(--muted)}
+.stats{color:var(--muted);font-size:13px}
+.deck{display:grid;grid-template-columns:28px repeat(3,1fr) .8fr;gap:6px;margin-top:6px}
+.deck .lab{font:600 11px var(--mono);color:var(--muted);display:flex;align-items:center;justify-content:center}
+.slot{min-height:64px;border:1px dashed var(--line);border-radius:6px;padding:5px 6px;font-size:11px;background:#fafbfc;position:relative}
+.slot.staging{background:repeating-linear-gradient(135deg,#fafbfc,#fafbfc 6px,#f1f3f6 6px,#f1f3f6 12px)}
+.slot .id{position:absolute;top:3px;right:6px;font:600 10px var(--mono);color:#a0a8b8}
+.item{display:block;border-radius:4px;padding:2px 5px;margin:2px 0;font-weight:600;line-height:1.3;word-break:break-word;padding-right:18px}
+.k-tiprack{background:#eef2ff;color:#3730a3}.k-plate{background:var(--teal-soft);color:var(--teal)}.k-reservoir{background:#e0f2fe;color:#075985}
+.k-tubes{background:#fef3c7;color:#92400e}.k-module{background:#f3e8ff;color:#6b21a8}.k-trash{background:#f1f5f9;color:#334155}.k-unknown{background:var(--err-soft);color:var(--err)}
+.issues{margin-top:4px}
+.issue{border-left:4px solid;border-radius:4px;padding:8px 10px;margin:8px 0;background:#fafbfc}
+.issue.ERROR{border-color:var(--err);background:var(--err-soft)}.issue.WARNING{border-color:var(--warn);background:var(--warn-soft)}.issue.INFO{border-color:var(--info);background:var(--info-soft)}
+.issue .code{font:700 12px var(--mono)}.issue .where{color:var(--muted);font-size:12px;margin-left:6px}
+.issue .fix{margin-top:3px;font-size:13px}.issue .fix b{color:var(--muted);font-weight:600}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+pre{margin:0;max-height:420px;overflow:auto;background:#0f172a;color:#e2e8f0;border-radius:6px;padding:12px;font:12px/1.5 var(--mono)}
+iframe{width:100%;height:420px;border:1px solid var(--line);border-radius:6px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+.ok{color:var(--teal);font-weight:700}.bad{color:var(--err);font-weight:700}
+.right{display:grid;gap:20px;align-content:start}
+footer{max-width:1320px;margin:0 auto;padding:0 24px 32px;color:var(--muted);font-size:12px}
+#loading{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>ProtocolLint</h1>
+  <p>Pre-flight checks for Opentrons Flex protocols: dead volume, overflow, tips, deck and modules, before reagents touch the robot.</p>
+  <a id="repo-link" href="https://github.com/DhruvASharma2004/protocollint" target="_blank" rel="noopener">Source &amp; CLI on GitHub</a>
+</header>
+<main>
+  <section class="card">
+    <h2>Protocol</h2>
+    <div class="row">
+      <select id="preset" aria-label="Example protocol"></select>
+      <label class="btn">Open file<input id="file" type="file" accept=".txt,.csv,.json,.py" hidden></label>
+      <button id="run" class="primary" disabled>Check protocol</button>
+    </div>
+    <textarea id="src" spellcheck="false" aria-label="Protocol text"></textarea>
+    <div class="hint">Accepts a plain-text SOP, a CSV worklist, a ProtocolLint JSON spec, or an existing Opentrons Python script.
+      Everything runs in this browser tab; your protocol is never uploaded.</div>
+  </section>
+  <div class="right">
+    <section class="card">
+      <div class="status"><span id="pill" class="pill idle">Loading…</span><span id="stats" class="stats"></span></div>
+      <h2 style="margin-top:14px">Deck</h2>
+      <div id="deck" class="deck"></div>
+      <h2 style="margin-top:16px">Findings</h2>
+      <div id="issues" class="issues"><div id="loading">Starting the in-browser Python engine (first load takes a few seconds)…</div></div>
+    </section>
+    <section class="card">
+      <div class="tabs">
+        <button data-tab="code" class="on">Compiled Opentrons script</button>
+        <button data-tab="report">Pre-flight report</button>
+        <button data-tab="bench">20-assay benchmark</button>
+      </div>
+      <div id="tab-code"><pre id="code">Run a check to compile a lint-clean protocol.</pre>
+        <div class="row" style="margin-top:8px"><button id="dl-code" disabled>Download .py</button></div></div>
+      <div id="tab-report" hidden><iframe id="report" title="Pre-flight report"></iframe>
+        <div class="row" style="margin-top:8px"><button id="dl-report" disabled>Download report (.html)</button>
+        <span class="hint">Open it and print to PDF to attach to your ELN entry.</span></div></div>
+      <div id="tab-bench" hidden><div class="row"><button id="bench">Run benchmark</button>
+        <span class="hint">20 assays: clean protocol must pass, planted bug must be caught. The CLI's <code>--simulate</code> flag also cross-checks each one with Opentrons' official simulator.</span></div>
+        <div id="bench-out" style="margin-top:10px"></div></div>
+    </section>
+  </div>
+</main>
+<footer>ProtocolLint dry-run validation is advisory. It does not replace Opentrons App analysis, deck calibration or a water run.
+  Verify labware, liquids and deck positions on the physical robot before using real reagents. Provided as is, without warranty.</footer>
+
+<script src="bundle.js"></script>
+<script>
+const PYODIDE_URL = window.PYODIDE_URL || "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let py = null, filename = "", last = null;
+
+PROTOCOLLINT_PRESETS.forEach((p, i) => $("preset").add(new Option(p.label, i)));
+function loadPreset(i){ const p = PROTOCOLLINT_PRESETS[i]; $("src").value = p.text; filename = p.filename; }
+loadPreset(0);
+$("preset").onchange = e => { loadPreset(e.target.value); if (py) check(); };
+$("file").onchange = async e => { const f = e.target.files[0]; if (!f) return; $("src").value = await f.text(); filename = f.name; check(); };
+$("src").oninput = () => { /* keep the filename hint unless the user switches format */ };
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  ["code","report","bench"].forEach(t => $("tab-" + t).hidden = t !== b.dataset.tab);
+});
+
+function drawDeck(deck){
+  const el = $("deck"); el.innerHTML = '<div></div>' + [1,2,3,4].map(c => `<div class="lab">${c === 4 ? "4 (staging)" : c}</div>`).join("");
+  for (const r of "ABCD") {
+    el.insertAdjacentHTML("beforeend", `<div class="lab">${r}</div>`);
+    for (const c of [1,2,3,4]) {
+      const s = r + c, items = (deck && deck[s]) || [];
+      el.insertAdjacentHTML("beforeend", `<div class="slot${c === 4 ? " staging" : ""}"><span class="id">${s}</span>` +
+        items.map(it => `<span class="item k-${it.kind}" title="${esc(it.load_name || it.name)}">${esc(it.name)}</span>`).join("") + `</div>`);
+    }
+  }
+}
+drawDeck(null);
+
+function render(d){
+  last = d;
+  if (!d.ok) {
+    $("pill").className = "pill fail"; $("pill").textContent = "Could not read input";
+    $("stats").textContent = ""; drawDeck(null);
+    $("issues").innerHTML = `<div class="issue ERROR"><span class="code">PARSE_ERROR</span><div>${esc(d.parse_error)}</div></div>`;
+    $("code").textContent = "Fix the input first."; $("dl-code").disabled = $("dl-report").disabled = true; return;
+  }
+  const r = d.result;
+  $("pill").className = "pill " + (r.passed ? "pass" : "fail");
+  $("pill").textContent = r.passed ? "PASSED" : "FAILED";
+  const tips = Object.keys(r.tips_available).map(m => `${m} ${r.tips_used[m] || 0}/${r.tips_available[m]} tips`).join(", ");
+  $("stats").textContent = `${d.name} · ${d.format} · ${r.errors} errors, ${r.warnings} warnings · ${tips} · ${r.aspirations} aspirations`;
+  drawDeck(d.deck);
+  $("issues").innerHTML = r.issues.length ? r.issues.map(i => `<div class="issue ${i.severity}">
+      <span class="code">${i.severity} · ${esc(i.code)}</span><span class="where">${i.step_id ? esc(i.step_id) : ""}${i.line ? " · line " + i.line : ""}</span>
+      <div>${esc(i.message)}</div>${i.fix ? `<div class="fix"><b>Fix:</b> ${esc(i.fix)}</div>` : ""}</div>`).join("")
+    : `<div class="issue INFO"><span class="code">ALL CLEAR</span><div>No errors or warnings. The compiled script is ready to load into the Opentrons App for analysis.</div></div>`;
+  $("code").textContent = d.compiled || "Not compiled: fix the errors listed under Findings.";
+  $("dl-code").disabled = !d.compiled;
+  $("report").srcdoc = d.report_html; $("dl-report").disabled = false;
+}
+
+function download(name, text, type){ const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+const slug = () => (last && last.name || "protocol").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+$("dl-code").onclick = () => download(slug() + "_flex.py", last.compiled, "text/x-python");
+$("dl-report").onclick = () => download(slug() + "_preflight_report.html", last.report_html, "text/html");
+
+function check(){
+  if (!py) return;
+  py.globals.set("SRC", $("src").value); py.globals.set("FNAME", filename);
+  render(JSON.parse(py.runPython("lint_for_web_json(SRC, FNAME)")));
+}
+$("run").onclick = check;
+$("bench").onclick = () => {
+  const rows = JSON.parse(py.runPython("benchmarks_json()"));
+  const ok = rows.filter(r => r.ok).length;
+  $("bench-out").innerHTML = `<p><b>${ok}/${rows.length}</b> benchmarks verified in this browser.</p><table><tr><th>ID</th><th>Assay</th><th>Result</th></tr>` +
+    rows.map(r => `<tr><td>${r.id}</td><td>${esc(r.title)}</td><td class="${r.ok ? "ok" : "bad"}">${r.ok ? "verified" : "failed " + esc(r.detail)}</td></tr>`).join("") + "</table>";
+};
+
+(async () => {
+  try {
+    const s = document.createElement("script"); s.src = PYODIDE_URL + "pyodide.js";
+    await new Promise((ok, bad) => { s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+    py = await loadPyodide({indexURL: PYODIDE_URL});
+    py.FS.mkdirTree("/home/pyodide/protocollint");
+    for (const [path, src] of Object.entries(PROTOCOLLINT_FILES)) py.FS.writeFile("/home/pyodide/" + path, src);
+    py.runPython("import sys; sys.path.insert(0, '/home/pyodide')\nfrom protocollint.web_api import lint_for_web_json, benchmarks_json");
+    $("run").disabled = false; check();
+  } catch (e) {
+    $("pill").textContent = "Engine failed to load"; $("pill").className = "pill fail";
+    $("issues").innerHTML = `<div class="issue ERROR">Could not load the Python engine (${esc(e && e.message || e)}). Check your connection, or use the CLI: <code>pip install protocollint</code>.</div>`;
+  }
+})();
+</script>
+</body>
+</html>

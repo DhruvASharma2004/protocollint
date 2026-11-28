@@ -1,0 +1,13 @@
+# BCA assay: 8-channel loading onto a Heater-Shaker, 37 °C incubation
+NAME: BCA assay on Heater-Shaker
+TRASH: A3
+DECK: A2 opentrons_flex_96_tiprack_200ul tips
+DECK: B1 nest_12_reservoir_15ml reagents [A1=13000 (BCA working reagent), A2=2000 (samples)]
+MODULE: D1 heaterShakerModuleV1
+DECK: D1 nest_96_wellplate_200ul_flat assay plate
+PIPETTE: left flex_8channel_1000 tips=A2
+TRANSFER: 10 uL from B1:A2 to D1:A1-A6 using left
+TRANSFER: 150 uL from B1:A1 to D1:A1-A6 using left
+TEMP: D1 37C
+SHAKE: D1 300rpm 30s
+DELAY: 30min

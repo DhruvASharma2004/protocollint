@@ -1,0 +1,12 @@
+#! NAME: Hit picking from screening plate
+#! TRASH: A3
+#! DECK: A1 opentrons_flex_96_tiprack_50ul tips
+#! DECK: B1 corning_96_wellplate_360ul_flat screening plate [A1-H12=100 (library compounds)]
+#! DECK: C1 corning_96_wellplate_360ul_flat hit plate
+#! PIPETTE: left flex_1channel_50 tips=A1
+source,dest,volume_ul
+B1:A3,C1:A1,20
+B1:C9,C1:A2,20
+B1:F2,C1:A3,20
+B1:D7,C1:A4,20
+B1:H11,C1:A5,20

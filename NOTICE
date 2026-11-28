@@ -1,0 +1,6 @@
+ProtocolLint
+Copyright 2026 Dhruv Akhilesh Sharma
+
+Labware well capacities are derived from Opentrons shared-data labware
+definitions (Apache License 2.0, Copyright Opentrons Labworks Inc.).
+ProtocolLint is not affiliated with or endorsed by Opentrons.

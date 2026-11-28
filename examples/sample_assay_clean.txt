@@ -1,0 +1,11 @@
+# Bradford protein assay, 8 standards in column 1
+NAME: Bradford assay (clean)
+ROBOT: Flex
+TRASH: A3
+DECK: A2 opentrons_flex_96_tiprack_200ul tips
+DECK: B1 nest_12_reservoir_15ml reagents [A1=12000 (Bradford dye), A2=3000 (BSA standard)]
+DECK: C1 corning_96_wellplate_360ul_flat assay plate
+PIPETTE: left flex_1channel_1000 tips=A2
+TRANSFER: 10 uL from B1:A2 to C1:A1-H1 using left tip=always
+TRANSFER: 200 uL from B1:A1 to C1:A1-H1 using left tip=always mix=3x100
+DELAY: 5min
