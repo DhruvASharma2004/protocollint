@@ -44,6 +44,31 @@ def _benchmark(simulate: bool) -> int:
     return 0 if ok == len(results) else 1
 
 
+def _convert(a) -> int:
+    from .ai_convert import DEFAULT_MODEL, PRIVACY_NOTICE, convert_sop, read_document
+    print(f"Note: {PRIVACY_NOTICE}", file=sys.stderr)
+    try:
+        prose = read_document(a.input)
+        conv = convert_sop(prose, model=a.model or DEFAULT_MODEL)
+    except (OSError, ImportError_, RuntimeError) as e:
+        print(f"protocollint: {e}", file=sys.stderr)
+        return 2
+    out = a.output or (a.input.rsplit(".", 1)[0] + ".protocollint.txt")
+    with open(out, "w", encoding="utf-8") as fh:
+        fh.write(conv.sop_text)
+    print(f"Converted SOP -> {out}")
+    if conv.parse_error:
+        print(f"The draft still does not parse ({conv.parse_error}). Edit {out} by hand, then lint it.")
+        return 1
+    for q in conv.questions:
+        print(f"  ? QUESTION  {q}")
+    for m in conv.manual_steps:
+        print(f"  - MANUAL    {m}")
+    _print_report(conv.spec, conv.lint_result)
+    print(f"Answer the questions in {out}, then run: protocollint {out} -o protocol_flex.py")
+    return 0 if conv.lint_result.passed and not conv.questions else 1
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="protocollint",
                                  description="Pre-flight fluidic validation and compilation for Opentrons Flex.")
@@ -56,6 +81,10 @@ def main(argv=None) -> int:
     ap.add_argument("--force", action="store_true", help="compile even if lint errors remain (not recommended)")
     ap.add_argument("--benchmark", action="store_true", help="run the 20-assay validation benchmark")
     ap.add_argument("--simulate", action="store_true", help="with --benchmark: also run opentrons_simulate")
+    ap.add_argument("--convert", action="store_true",
+                    help="opt-in: convert a prose SOP (.txt/.docx/.pdf) with the Anthropic API "
+                         "(sends the text to Anthropic; needs ANTHROPIC_API_KEY)")
+    ap.add_argument("--model", default=None, help="model for --convert")
     ap.add_argument("--list-labware", action="store_true")
     ap.add_argument("--list-rules", action="store_true")
     ap.add_argument("--sop-help", action="store_true", help="show the plain-text SOP format")
@@ -83,6 +112,9 @@ def main(argv=None) -> int:
     if not a.input:
         ap.print_help()
         return 2
+
+    if a.convert:
+        return _convert(a)
 
     try:
         with open(a.input, encoding="utf-8") as fh:

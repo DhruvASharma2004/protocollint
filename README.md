@@ -59,6 +59,20 @@ DELAY: 5min
 
 Run `protocollint --sop-help`, `--list-labware` and `--list-rules` for the full reference.
 
+### AI conversion of prose SOPs (opt-in)
+
+Most lab SOPs are prose in Word or PDF. `--convert` drafts the ProtocolLint version with Claude:
+
+```
+export ANTHROPIC_API_KEY=...          # your own key
+protocollint --convert bradford_sop.docx -o bradford.txt
+```
+
+The model is told never to guess. Anything the SOP leaves out (a volume, a labware type, a slot) becomes a
+`# QUESTION:` line for you to answer, and steps a robot cannot do become `# MANUAL STEP:` lines. The draft is
+linted straight away. **This is the one feature that sends text off your computer** (to the Anthropic API),
+so it never runs unless you ask for it. Reads `.txt`, `.md` and `.docx`; `.pdf` needs `pip install pypdf`.
+
 ## What it checks
 
 | Rule | Severity |

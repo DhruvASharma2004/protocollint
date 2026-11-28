@@ -159,3 +159,69 @@ class TestBenchmarks(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestAIConvert(unittest.TestCase):
+    """Uses a stand-in for the API, so no key or network is needed."""
+
+    GOOD = """```
+NAME: Bradford from prose
+TRASH: A3
+DECK: A2 opentrons_flex_96_tiprack_200ul tips
+# QUESTION: The SOP does not say how much dye is in the reservoir; 12 mL assumed.
+DECK: B1 nest_12_reservoir_15ml reagents [A1=12000 (Bradford dye)]
+DECK: C1 corning_96_wellplate_360ul_flat plate
+PIPETTE: left flex_1channel_1000 tips=A2
+TRANSFER: 200 uL from B1:A1 to C1:A1-H1 using left
+# MANUAL STEP: Read absorbance at 595 nm on a plate reader.
+```"""
+
+    def test_conversion_parses_lints_and_surfaces_questions(self):
+        from protocollint.ai_convert import convert_sop
+        seen = {}
+
+        def fake(system, messages, model, key):
+            seen["system"] = system
+            return self.GOOD
+        r = convert_sop("Add 200 uL Bradford dye to column 1...", api_key="test", call=fake)
+        self.assertEqual(r.parse_error, "")
+        self.assertTrue(r.lint_result.passed)
+        self.assertEqual(len(r.questions), 1)
+        self.assertEqual(len(r.manual_steps), 1)
+        self.assertIn("NEVER invent", seen["system"])
+        self.assertIn("nest_12_reservoir_15ml", seen["system"])
+
+    def test_retries_once_on_parse_error(self):
+        from protocollint.ai_convert import convert_sop
+        replies = ["NAME: x\nFROBNICATE: 3\n", self.GOOD]
+        calls = []
+
+        def fake(system, messages, model, key):
+            calls.append(messages)
+            return replies[len(calls) - 1]
+        r = convert_sop("prose", api_key="test", call=fake)
+        self.assertEqual(r.attempts, 2)
+        self.assertEqual(r.parse_error, "")
+        self.assertIn("fails to parse", calls[1][-1]["content"])
+
+    def test_requires_key_without_stand_in(self):
+        import os
+        from protocollint.ai_convert import convert_sop
+        old = os.environ.pop("ANTHROPIC_API_KEY", None)
+        try:
+            with self.assertRaises(RuntimeError):
+                convert_sop("prose")
+        finally:
+            if old is not None:
+                os.environ["ANTHROPIC_API_KEY"] = old
+
+    def test_reads_docx(self):
+        import tempfile
+        import zipfile
+        from protocollint.ai_convert import read_document
+        with tempfile.NamedTemporaryFile(suffix=".docx", delete=False) as f:
+            path = f.name
+        with zipfile.ZipFile(path, "w") as z:
+            z.writestr("word/document.xml", "<w:document><w:body><w:p><w:r><w:t>Add 200 uL dye.</w:t></w:r></w:p>"
+                                            "<w:p><w:r><w:t>Incubate 5 min.</w:t></w:r></w:p></w:body></w:document>")
+        self.assertEqual(read_document(path), "Add 200 uL dye.\nIncubate 5 min.")
