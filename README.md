@@ -101,7 +101,7 @@ Thermocycler, cell seeding, DMSO compound plates, serum aliquoting, hit-picking,
 
 1. the clean protocol must lint with zero errors and zero warnings, and compile;
 2. a one-line mutation plants a known bug, and the expected rule must fire; and
-3. with `--simulate` (`pip install "protocollint[simulate]"`), the compiled script must run in
+3. with `--simulate` (`pip install "protocollint[simulate]"`, Python 3.12+), the compiled script must run in
    **Opentrons' official simulator** (`opentrons` 8.x), and ProtocolLint's tip-pickup count must match the
    simulator's exactly.
 

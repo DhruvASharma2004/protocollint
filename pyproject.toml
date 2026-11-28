@@ -21,7 +21,7 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-simulate = ["opentrons>=8.0"]
+simulate = ["opentrons==8.8.2"]
 
 [project.scripts]
 protocollint = "protocollint.cli:main"
