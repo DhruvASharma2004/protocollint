@@ -1,0 +1,9 @@
+# Intentional test: dead volume set low (dead=100) so the robot keeps drawing until the
+# trough runs dry. The operator records the first column with visibly short wells.
+NAME: R08 Dead-volume measurement, 12-well trough (8-channel)
+TRASH: A3
+DECK: A2 opentrons_flex_96_tiprack_200ul tips
+DECK: B1 nest_12_reservoir_15ml dye reservoir [A1=4000 (dye water)] dead=100
+DECK: C1 corning_96_wellplate_360ul_flat test plate
+PIPETTE: left flex_8channel_1000 tips=A2
+TRANSFER: 40 uL from B1:A1 to C1:A1-A12 using left tip=once

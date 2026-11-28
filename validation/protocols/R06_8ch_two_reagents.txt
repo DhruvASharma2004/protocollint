@@ -1,0 +1,8 @@
+NAME: R06 Two reagents with mixing (8-channel)
+TRASH: A3
+DECK: A2 opentrons_flex_96_tiprack_200ul tips
+DECK: B1 nest_12_reservoir_15ml reservoir [A1=6000 (clear water), A2=6000 (dye water)]
+DECK: C1 corning_96_wellplate_360ul_flat test plate
+PIPETTE: left flex_8channel_1000 tips=A2
+TRANSFER: 80 uL from B1:A1 to C1:A1-A6 using left tip=once
+TRANSFER: 40 uL from B1:A2 to C1:A1-A6 using left mix=3x60

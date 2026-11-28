@@ -1,0 +1,12 @@
+NAME: R02 1:2 serial dilution (single-channel)
+TRASH: A3
+DECK: A2 opentrons_flex_96_tiprack_200ul tips
+DECK: B1 nest_12_reservoir_15ml water reservoir [A1=3000 (clear water)]
+DECK: C1 corning_96_wellplate_360ul_flat test plate [A1=200 (dye water)]
+PIPETTE: left flex_1channel_1000 tips=A2
+TRANSFER: 100 uL from B1:A1 to C1:A2-A6 using left tip=once
+TRANSFER: 100 uL from C1:A1 to C1:A2 using left mix=3x80
+TRANSFER: 100 uL from C1:A2 to C1:A3 using left mix=3x80
+TRANSFER: 100 uL from C1:A3 to C1:A4 using left mix=3x80
+TRANSFER: 100 uL from C1:A4 to C1:A5 using left mix=3x80
+TRANSFER: 100 uL from C1:A5 to C1:A6 using left mix=3x80

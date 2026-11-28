@@ -1,0 +1,12 @@
+NAME: R07 Column copy plate to plate (8-channel)
+TRASH: A3
+DECK: A2 opentrons_flex_96_tiprack_200ul tips
+DECK: B1 nest_12_reservoir_15ml dye reservoir [A1=6000 (dye water)]
+DECK: C1 corning_96_wellplate_360ul_flat source plate
+DECK: C2 corning_96_wellplate_360ul_flat copy plate
+PIPETTE: left flex_8channel_1000 tips=A2
+TRANSFER: 150 uL from B1:A1 to C1:A1-A4 using left tip=once
+TRANSFER: 75 uL from C1:A1 to C2:A1 using left
+TRANSFER: 75 uL from C1:A2 to C2:A2 using left
+TRANSFER: 75 uL from C1:A3 to C2:A3 using left
+TRANSFER: 75 uL from C1:A4 to C2:A4 using left
