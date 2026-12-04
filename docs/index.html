@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ProtocolLint — pre-flight checks for Opentrons Flex protocols</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%2314213d%22/%3E%3Ccircle cx=%2211%22 cy=%2216%22 r=%224%22 fill=%22%239fe3d9%22/%3E%3Ccircle cx=%2221%22 cy=%2216%22 r=%224%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23020308%22/%3E%3Cellipse cx=%2232%22 cy=%2232%22 rx=%2226%22 ry=%227%22 fill=%22none%22 stroke=%22%237FE0D2%22 stroke-width=%223%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2213%22 fill=%22%237FE0D2%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#020308">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
 <meta name="description" content="Catch dead-volume, overflow, tip and deck errors in Opentrons Flex protocols before a run. Runs entirely in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ProtocolLint — pre-flight checks for Opentrons Flex protocols">
@@ -15,67 +17,110 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-:root{--ink:#14213d;--muted:#5b6478;--line:#d9dee7;--bg:#f6f7f9;--card:#fff;--teal:#0f766e;--teal-soft:#e6f4f2;
---err:#b42318;--err-soft:#fdecea;--warn:#a15c07;--warn-soft:#fff4e0;--info:#1d4ed8;--info-soft:#e8efff;
---mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-*{box-sizing:border-box}
-body{margin:0;font:14px/1.5 -apple-system,"Segoe UI",Inter,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
-header{background:var(--ink);color:#fff;padding:18px 28px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
-header h1{margin:0;font-size:20px;letter-spacing:.01em}
-header p{margin:0;color:#c9d1e3;font-size:13px}
-header a{color:#9fe3d9;margin-left:auto;font-size:13px}
-main{max-width:1320px;margin:0 auto;padding:20px 24px 40px;display:grid;grid-template-columns:minmax(360px,5fr) 7fr;gap:20px}
-main>*{min-width:0}
-@media(max-width:960px){main{grid-template-columns:minmax(0,1fr);padding:16px 12px 32px}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
-h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
+*{box-sizing:border-box}html{background:#020308;scroll-behavior:smooth}
+body{margin:0;background:#020308;color:#E9ECF5;font:300 16px/1.7 Geist,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;--a:#7FE0D2;--b:#0F5C57}
+a{color:#fff}a:hover{color:var(--a)}
+:focus-visible{outline:2px solid var(--a);outline-offset:3px;border-radius:3px}
+.grain{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{max-width:1200px;margin:0 auto;padding:0 40px}
+.top{position:absolute;top:0;left:0;right:0;z-index:5}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-top:26px;padding-bottom:26px}
+.home{font-size:10.5px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:#C9CEDF;text-decoration:none}
+.home span{color:#FFE7B8}
+.top nav{display:flex;flex-wrap:wrap;gap:34px}.top nav a{font-size:10.5px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:#C9CEDF;text-decoration:none}.top nav a:hover{color:var(--a)}
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden}
+#planet{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .wrap{position:relative;width:100%;pointer-events:none}.hero .wrap *{pointer-events:auto}
+.hero .copy{max-width:600px;padding:120px 0 80px}
+.kick{margin:0 0 22px;font-size:10.5px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--a)}
+h1{margin:0;font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(52px,7.2vw,112px);line-height:.92;letter-spacing:-.025em;color:#fff}
+h1 em,h2 em{font-style:italic;color:var(--a)}
+.lede{margin:28px 0 0;max-width:33em;font-size:17px;color:#C7CCDB}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.b1,.b3{display:inline-block;padding:14px 22px;text-decoration:none;font-size:10.5px;font-weight:500;letter-spacing:.24em;text-transform:uppercase}
+.b1{background:#fff;color:#020308}.b1:hover{background:var(--a);color:#020308}
+.b3{border:1px solid rgba(255,255,255,.3);color:#fff}.b3:hover{border-color:#fff;color:#fff}
+section.band{position:relative;padding:140px 0}
+.wash{background:radial-gradient(70% 55% at 85% 35%,color-mix(in srgb,var(--b) 45%,transparent),transparent 72%),radial-gradient(60% 50% at 0% 100%,color-mix(in srgb,var(--a) 10%,transparent),transparent 70%)}
+h2{margin:0 0 20px;font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(40px,5vw,72px);line-height:.98;letter-spacing:-.02em;color:#fff}
+.label{margin:0 0 18px;font-size:10.5px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--a)}
+.glass{background:rgba(12,13,20,.55);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);margin-top:48px}
+.stats div{background:#04050C;padding:30px 26px}
+.num{margin:0;font-family:'Instrument Serif',Georgia,serif;font-size:72px;line-height:1;color:var(--a)}
+.cap{margin:10px 0 0;font-size:14px;color:#AEB4C8}
+footer.site{border-top:1px solid rgba(255,255,255,.08);padding:28px 0 40px;font-size:10.5px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:#8E94AA}
+footer.site .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}footer.site a{color:#C9CEDF}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+@media(max-width:900px){.wrap{padding:0 22px}.hero{align-items:flex-end}.hero .copy{padding:52vh 0 56px}.top nav{gap:18px}.top nav a{letter-spacing:.18em}section.band{padding:96px 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.hero{min-height:88svh}
+:root{--ink:#E9ECF5;--muted:#A9B2C3;--line:rgba(255,255,255,.12);--card:rgba(10,16,20,.62);--teal:#7FE0D2;--teal-soft:rgba(127,224,210,.12);
+--err:#FF9C8F;--err-soft:rgba(255,120,100,.12);--warn:#F5C86B;--warn-soft:rgba(245,200,107,.1);--info:#9DB4FF;--info-soft:rgba(157,180,255,.1);--mono:'Geist Mono',ui-monospace,Menlo,monospace}
+.studio{position:relative;max-width:1320px;margin:0 auto;padding:40px 24px 40px;display:grid;grid-template-columns:minmax(360px,5fr) 7fr;gap:20px;font-size:14px;line-height:1.5;scroll-margin-top:20px}
+.studio::before{content:"";position:absolute;inset:-120px 0 0;z-index:-1;background:radial-gradient(60% 40% at 80% 0%,rgba(15,92,87,.45),transparent 70%)}
+.studio>*{min-width:0}
+@media(max-width:960px){.studio{grid-template-columns:minmax(0,1fr);padding:24px 12px 32px}}
+.studio .card{background:var(--card);border:1px solid var(--line);padding:18px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.studio h2{font:500 10.5px Geist,sans-serif;text-transform:uppercase;letter-spacing:.24em;color:var(--teal);margin:0 0 12px;max-width:none}
+.studio h2.mt{margin-top:18px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-select,button,label.btn{font:inherit;border:1px solid var(--line);border-radius:6px;padding:7px 10px;background:#fff;color:var(--ink);cursor:pointer}
-button.primary{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
-button:disabled{opacity:.5;cursor:wait}
-textarea{width:100%;height:440px;margin-top:10px;font:12.5px/1.45 var(--mono);border:1px solid var(--line);border-radius:6px;padding:10px;resize:vertical;color:var(--ink)}
-.hint{color:var(--muted);font-size:12px;margin-top:8px}
+.studio select,.studio button,.studio label.btn{font:500 11px Geist,sans-serif;letter-spacing:.14em;text-transform:uppercase;border:1px solid rgba(255,255,255,.25);padding:10px 14px;background:transparent;color:#fff;cursor:pointer}
+.studio select{text-transform:none;letter-spacing:0;font-size:13px;background:#060a0d}
+.studio button:hover,.studio label.btn:hover{border-color:#fff}
+.studio button.primary{background:#fff;border-color:#fff;color:#020308}.studio button.primary:hover{background:var(--teal);border-color:var(--teal)}
+.studio button:disabled{opacity:.45;cursor:wait}
+textarea{width:100%;height:440px;margin-top:12px;font:12.5px/1.55 var(--mono);border:1px solid var(--line);padding:12px;resize:vertical;color:#E4E7F2;background:rgba(3,6,8,.75)}
+textarea:focus,select:focus{outline:1px solid var(--teal)}
+.hint{color:var(--muted);font-size:12.5px;margin-top:10px}
 .status{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.pill{padding:4px 10px;border-radius:999px;font-weight:700;font-size:13px}
-.pill.pass{background:var(--teal-soft);color:var(--teal)}.pill.fail{background:var(--err-soft);color:var(--err)}.pill.idle{background:#eef0f4;color:var(--muted)}
-.stats{color:var(--muted);font-size:13px}
+.pill{padding:5px 12px;font:500 10.5px Geist,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.pill.pass{background:var(--teal);color:#020308}.pill.fail{background:var(--err);color:#020308}.pill.idle{border:1px solid var(--line);color:var(--muted)}
+.studio .stats{display:block;background:none;border:0;color:var(--muted);font-size:13px;margin:0;grid-template-columns:none}
 .deck{display:grid;grid-template-columns:28px repeat(3,minmax(0,1fr)) minmax(0,.8fr);gap:6px;margin-top:6px}
-.deck .lab{font:600 11px var(--mono);color:var(--muted);display:flex;align-items:center;justify-content:center}
-.slot{min-height:64px;min-width:0;overflow-wrap:anywhere;border:1px dashed var(--line);border-radius:6px;padding:5px 6px;font-size:11px;background:#fafbfc;position:relative}
-.slot.staging{background:repeating-linear-gradient(135deg,#fafbfc,#fafbfc 6px,#f1f3f6 6px,#f1f3f6 12px)}
-.slot .id{position:absolute;top:3px;right:6px;font:600 10px var(--mono);color:#a0a8b8}
-.item{display:block;border-radius:4px;padding:2px 5px;margin:2px 0;font-weight:600;line-height:1.3;word-break:break-word;padding-right:18px}
-.k-tiprack{background:#eef2ff;color:#3730a3}.k-plate{background:var(--teal-soft);color:var(--teal)}.k-reservoir{background:#e0f2fe;color:#075985}
-.k-tubes{background:#fef3c7;color:#92400e}.k-module{background:#f3e8ff;color:#6b21a8}.k-trash{background:#f1f5f9;color:#334155}.k-unknown{background:var(--err-soft);color:var(--err)}
-.issues{margin-top:4px}
-.issue{border-left:4px solid;border-radius:4px;padding:8px 10px;margin:8px 0;background:#fafbfc}
+.deck .lab{font:500 11px var(--mono);color:var(--muted);display:flex;align-items:center;justify-content:center}
+.slot{min-height:64px;min-width:0;overflow-wrap:anywhere;border:1px dashed rgba(255,255,255,.14);padding:5px 6px;font-size:11px;background:rgba(255,255,255,.02);position:relative}
+.slot.staging{background:repeating-linear-gradient(135deg,rgba(255,255,255,.02),rgba(255,255,255,.02) 6px,rgba(255,255,255,.05) 6px,rgba(255,255,255,.05) 12px)}
+.slot .id{position:absolute;top:3px;right:6px;font:500 10px var(--mono);color:#6F7890}
+.item{display:block;padding:2px 5px;margin:2px 0;font-weight:500;line-height:1.3;word-break:break-word;padding-right:18px}
+.k-tiprack{background:rgba(157,180,255,.16);color:#C5D2FF}.k-plate{background:var(--teal-soft);color:var(--teal)}.k-reservoir{background:rgba(120,200,255,.14);color:#A9DBFF}
+.k-tubes{background:rgba(245,200,107,.14);color:#F5D58F}.k-module{background:rgba(195,166,255,.15);color:#D6C4FF}.k-trash{background:rgba(255,255,255,.08);color:#C9CEDF}.k-unknown{background:var(--err-soft);color:var(--err)}
+.issue{border-left:3px solid;padding:9px 12px;margin:8px 0;background:rgba(255,255,255,.03)}
 .issue.ERROR{border-color:var(--err);background:var(--err-soft)}.issue.WARNING{border-color:var(--warn);background:var(--warn-soft)}.issue.INFO{border-color:var(--info);background:var(--info-soft)}
-.issue .code{font:700 12px var(--mono)}.issue .where{color:var(--muted);font-size:12px;margin-left:6px}
-.issue .fix{margin-top:3px;font-size:13px}.issue .fix b{color:var(--muted);font-weight:600}
-.tabs{display:flex;gap:6px;margin-bottom:8px}
-.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-pre{margin:0;max-height:420px;overflow:auto;background:#0f172a;color:#e2e8f0;border-radius:6px;padding:12px;font:12px/1.5 var(--mono)}
-iframe{width:100%;height:420px;border:1px solid var(--line);border-radius:6px;background:#fff}
-table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
-.ok{color:var(--teal);font-weight:700}.bad{color:var(--err);font-weight:700}
+.issue .code{font:500 12px var(--mono);color:#fff}.issue .where{color:var(--muted);font-size:12px;margin-left:6px}
+.issue .fix{margin-top:3px;font-size:13px}.issue .fix b{color:var(--muted);font-weight:500}
+.studio .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.studio .tabs button.on{background:var(--teal);color:#020308;border-color:var(--teal)}
+.studio pre{margin:0;max-height:420px;overflow:auto;background:rgba(3,6,8,.8);border:1px solid var(--line);color:#E2E8F0;padding:14px;font:12px/1.55 var(--mono)}
+iframe{width:100%;height:420px;border:1px solid var(--line);background:#fff}
+.studio table{border-collapse:collapse;width:100%;font-size:13px}.studio td,.studio th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+.ok{color:var(--teal);font-weight:500}.bad{color:var(--err);font-weight:500}
 .right{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-content:start}
-footer{max-width:1320px;margin:0 auto;padding:0 24px 32px;color:var(--muted);font-size:12px}
+.studio code{font-family:var(--mono);color:var(--teal)}
+.disc{max-width:1320px;margin:0 auto;padding:8px 24px 48px;color:var(--muted);font-size:12.5px}
 #loading{color:var(--muted)}
+.mt8{margin-top:10px}
 </style>
 </head>
 <body>
-<header>
-  <h1>ProtocolLint</h1>
-  <p>Pre-flight checks for Opentrons Flex protocols: dead volume, overflow, tips, deck and modules, before reagents touch the robot.</p>
-  <a id="repo-link" href="https://github.com/DhruvASharma2004/protocollint" target="_blank" rel="noopener">Source &amp; CLI on GitHub</a>
-</header>
-<main>
+<header class="top"><div class="wrap"><a class="home" href="https://dhruvasharma2004.github.io/dhruva/">← <span>Dhruva</span> system</a><nav aria-label="Main"><a href="#studio">Studio</a><a href="https://github.com/DhruvASharma2004/protocollint#hardware-validation">Validation</a><a href="https://github.com/DhruvASharma2004/protocollint">GitHub</a></nav></div></header>
+<section class="hero" aria-labelledby="h">
+  <canvas id="planet" data-kind="ringed" data-c1="#7FE0D2" data-c2="#0F5C57" data-ring="1" aria-hidden="true"></canvas>
+  <div class="wrap"><div class="copy">
+    <p class="kick">Planet 02 · Pre-flight checks for Opentrons Flex</p>
+    <h1 id="h">Catch the error <em>before the robot does.</em></h1>
+    <p class="lede">Paste a plain-text SOP, a CSV worklist or an Opentrons script. ProtocolLint checks dead volume, overflow, tips, deck and modules, then compiles a clean script. It runs in this tab; nothing is uploaded.</p>
+    <div class="btns"><a class="b1" href="#studio">Open the studio</a><a class="b3" href="https://github.com/DhruvASharma2004/protocollint">Source &amp; CLI</a></div>
+  </div></div>
+</section>
+<main id="studio" class="studio" aria-label="ProtocolLint studio">
   <section class="card">
     <h2>Protocol</h2>
     <div class="row">
       <select id="preset" aria-label="Example protocol"></select>
       <label class="btn">Open file<input id="file" type="file" accept=".txt,.csv,.json,.py" hidden></label>
-      <button id="run" class="primary" disabled>Check protocol</button>
+      <button type="button" id="run" class="primary" disabled>Check protocol</button>
     </div>
     <textarea id="src" spellcheck="false" aria-label="Protocol text"></textarea>
     <div class="hint">Accepts a plain-text SOP, a CSV worklist, a ProtocolLint JSON spec, or an existing Opentrons Python script.
@@ -84,30 +129,32 @@ footer{max-width:1320px;margin:0 auto;padding:0 24px 32px;color:var(--muted);fon
   <div class="right">
     <section class="card">
       <div class="status"><span id="pill" class="pill idle">Loading…</span><span id="stats" class="stats"></span></div>
-      <h2 style="margin-top:14px">Deck</h2>
+      <h2 class="mt">Deck</h2>
       <div id="deck" class="deck"></div>
-      <h2 style="margin-top:16px">Findings</h2>
+      <h2 class="mt">Findings</h2>
       <div id="issues" class="issues"><div id="loading">Starting the in-browser Python engine (first load takes a few seconds)…</div></div>
     </section>
     <section class="card">
       <div class="tabs">
-        <button data-tab="code" class="on">Compiled Opentrons script</button>
-        <button data-tab="report">Pre-flight report</button>
-        <button data-tab="bench">20-assay benchmark</button>
+        <button type="button" data-tab="code" class="on">Compiled Opentrons script</button>
+        <button type="button" data-tab="report">Pre-flight report</button>
+        <button type="button" data-tab="bench">20-assay benchmark</button>
       </div>
-      <div id="tab-code"><pre id="code">Run a check to compile a lint-clean protocol.</pre>
-        <div class="row" style="margin-top:8px"><button id="dl-code" disabled>Download .py</button></div></div>
+      <div id="tab-code"><pre id="code" tabindex="0">Run a check to compile a lint-clean protocol.</pre>
+        <div class="row mt8"><button type="button" id="dl-code" disabled>Download .py</button></div></div>
       <div id="tab-report" hidden><iframe id="report" title="Pre-flight report"></iframe>
-        <div class="row" style="margin-top:8px"><button id="dl-report" disabled>Download report (.html)</button>
+        <div class="row mt8"><button type="button" id="dl-report" disabled>Download report (.html)</button>
         <span class="hint">Open it and print to PDF to attach to your ELN entry.</span></div></div>
-      <div id="tab-bench" hidden><div class="row"><button id="bench">Run benchmark</button>
+      <div id="tab-bench" hidden><div class="row"><button type="button" id="bench">Run benchmark</button>
         <span class="hint">20 assays: clean protocol must pass, planted bug must be caught. The CLI's <code>--simulate</code> flag also cross-checks each one with Opentrons' official simulator.</span></div>
-        <div id="bench-out" style="margin-top:10px"></div></div>
+        <div id="bench-out" class="mt8"></div></div>
     </section>
   </div>
 </main>
-<footer>ProtocolLint dry-run validation is advisory. It does not replace Opentrons App analysis, deck calibration or a water run.
-  Verify labware, liquids and deck positions on the physical robot before using real reagents. Provided as is, without warranty.</footer>
+<aside class="disc" aria-label="Disclaimer">ProtocolLint dry-run validation is advisory. It does not replace Opentrons App analysis, deck calibration or a water run.
+  Verify labware, liquids and deck positions on the physical robot before using real reagents. Provided as is, without warranty.</aside>
+<footer class="site"><div class="wrap"><span>ProtocolLint · AGPL-3.0 · a planet of the <a href="https://dhruvasharma2004.github.io/dhruva/">Dhruva</a> system</span><a href="https://github.com/DhruvASharma2004/protocollint">GitHub</a></div></footer>
+<div class="grain" aria-hidden="true"></div>
 
 <script src="bundle.js"></script>
 <script>
@@ -195,6 +242,64 @@ $("bench").onclick = () => {
     $("pill").textContent = "Engine failed to load"; $("pill").className = "pill fail";
     $("issues").innerHTML = `<div class="issue ERROR">Could not load the Python engine (${esc(e && e.message || e)}). Check your connection, or use the CLI: <code>pip install protocollint</code>.</div>`;
   }
+})();
+</script>
+<script>
+(function () {
+  var cv = document.getElementById('planet'); if (!cv) return;
+  var ctx = cv.getContext('2d'), d = cv.dataset;
+  var KIND = d.kind || 'rocky', C1 = d.c1 || '#FF9A6B', C2 = d.c2 || '#6E1F10', RING = d.ring || '190,240,230';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W = 0, H = 0, field = null, LIVE = [], mx = -1, my = -1, mxs = 0, mys = 0, mxt = 0, myt = 0, cvx = 0, cvy = 0, lmt = 0, spx = 0, spy = 0, svx = 0, svy = 0, near = 0, feats = [];
+  function hexA(h, a) { h = h.replace('#', ''); return 'rgba(' + parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16) + ',' + a + ')'; }
+  function build() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return false;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    field = document.createElement('canvas'); field.width = cv.width; field.height = cv.height; var f = field.getContext('2d'); f.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (var k = 0; k < (W < 760 ? 260 : 700); k++) { var b = Math.random(); f.fillStyle = 'rgba(' + (b > 0.92 ? '200,215,255' : '255,255,255') + ',' + (0.08 + b * 0.5).toFixed(2) + ')'; var s = b > 0.985 ? 1.5 : b > 0.85 ? 1 : 0.6; f.fillRect(Math.random() * W, Math.random() * H, s, s); }
+    LIVE = []; for (var i = 0; i < (W < 760 ? 80 : 200); i++) LIVE.push({ x: Math.random() * W, y: Math.random() * H, s: Math.random() < 0.15 ? 1.7 : 1.1, a: 0.3 + Math.random() * 0.5, ox: 0, oy: 0, tw: Math.random() * 6.28 });
+    feats = []; for (var j = 0; j < 9; j++) feats.push({ lat: (Math.random() - 0.5) * 1.6, lon: Math.random() * 6.283, r: 0.06 + Math.random() * 0.14 });
+    return true;
+  }
+  function frame(now) {
+    if (!field && !build()) { requestAnimationFrame(frame); return; }
+    var dt = 16; mxs += (mxt - mxs) * 0.07; mys += (myt - mys) * 0.07; cvx *= 0.86; cvy *= 0.86;
+    if (!reduce) { svx += -spx * 0.045 - svx * 0.16 + cvx * 0.9; svy += -spy * 0.045 - svy * 0.16 + cvy * 0.9; spx += svx; spy += svy; }
+    ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#020308'; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(field, -mxs * 14, -mys * 9, W, H);
+    for (var i = 0; i < LIVE.length; i++) { var L = LIVE[i], bx = L.x - mxs * 30, by = L.y - mys * 20, tx = 0, ty = 0;
+      if (mx >= 0) { var dx = bx - mx, dy = by - my, dd = Math.hypot(dx, dy); if (dd < 150 && dd > 0.1) { var fo = Math.pow(1 - dd / 150, 2) * 22; tx = dx / dd * fo - cvx * 6 * (1 - dd / 150); ty = dy / dd * fo - cvy * 6 * (1 - dd / 150); } }
+      L.ox += (tx - L.ox) * 0.08; L.oy += (ty - L.oy) * 0.08;
+      var lit = mx >= 0 ? Math.max(0, 1 - Math.hypot(bx + L.ox - mx, by + L.oy - my) / 200) : 0, a = Math.min(1, L.a * (reduce ? 1 : 0.75 + 0.25 * Math.sin(now / 700 + L.tw)) + lit * 0.5);
+      ctx.fillStyle = 'rgba(' + (lit > 0.3 ? '255,240,215' : '230,236,255') + ',' + a.toFixed(3) + ')'; ctx.fillRect(bx + L.ox, by + L.oy, L.s + lit, L.s + lit); }
+    var narrow = W < 900, R = narrow ? Math.min(W, H) * 0.3 : Math.min(W * 0.21, H * 0.36), cx = (narrow ? W * 0.62 : W * 0.75) + spx * 1.2 - mxs * 26, cy = (narrow ? H * 0.3 : H * 0.5) + spy * 1.2 - mys * 18;
+    if (mx >= 0) { var pd = Math.hypot(mx - cx, my - cy); near += ((pd < R * 2 ? 1 - pd / (R * 2) : 0) - near) * 0.06; }
+    var LX = -0.62 + mxs * 0.5, LY = -0.5 + mys * 0.4;
+    ctx.globalCompositeOperation = 'lighter';
+    var sg = ctx.createRadialGradient(-W * 0.05, -H * 0.1, 0, -W * 0.05, -H * 0.1, Math.max(W, H) * 0.7); sg.addColorStop(0, 'rgba(255,214,160,.16)'); sg.addColorStop(1, 'rgba(255,214,160,0)'); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
+    var gl = ctx.createRadialGradient(cx, cy, R * 0.8, cx, cy, R * (1.8 + near * 0.4)); gl.addColorStop(0, hexA(C1, 0.22 + near * 0.12)); gl.addColorStop(1, hexA(C1, 0)); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, cy, R * 2.3, 0, 6.283); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    var tilt = 0.28 + mys * 0.1;
+    if (KIND === 'ringed') { ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.35); ctx.strokeStyle = 'rgba(' + RING + ',.35)'; ctx.lineWidth = R * 0.22; ctx.beginPath(); ctx.ellipse(0, 0, R * 1.95, R * 1.95 * tilt, 0, Math.PI, 2 * Math.PI); ctx.stroke(); ctx.strokeStyle = 'rgba(' + RING + ',.18)'; ctx.lineWidth = R * 0.08; ctx.beginPath(); ctx.ellipse(0, 0, R * 2.3, R * 2.3 * tilt, 0, Math.PI, 2 * Math.PI); ctx.stroke(); ctx.restore(); }
+    var g = ctx.createRadialGradient(cx + LX * R * 0.6, cy + LY * R * 0.6, R * 0.05, cx, cy, R * 1.02); g.addColorStop(0, C1); g.addColorStop(0.5, C2); g.addColorStop(1, '#010206');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.clip();
+    var spin = reduce ? 0 : now / 26000;
+    if (KIND === 'gas' || KIND === 'dusty') { for (var k = -6; k <= 6; k++) { var yy = cy + k * R * 0.16 + Math.sin(spin * 3 + k) * R * 0.02; ctx.fillStyle = k % 2 ? 'rgba(255,246,230,.07)' : 'rgba(0,0,0,.13)'; ctx.fillRect(cx - R, yy - R * 0.05, R * 2, R * 0.1 + (k % 3 === 0 ? R * 0.04 : 0)); } }
+    if (KIND === 'rocky' || KIND === 'moon' || KIND === 'ice') { for (var q = 0; q < feats.length; q++) { var ft = feats[q], lon = ft.lon + spin, cl = Math.cos(lon); if (cl < -0.1) continue; var fx = cx + Math.sin(lon) * Math.cos(ft.lat) * R, fy = cy + Math.sin(ft.lat) * R; ctx.fillStyle = KIND === 'ice' ? 'rgba(255,255,255,' + (0.12 * cl).toFixed(3) + ')' : 'rgba(0,0,0,' + (0.22 * Math.max(0, cl)).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(fx, fy, ft.r * R * Math.max(0.15, cl), ft.r * R, 0, 0, 6.283); ctx.fill(); } }
+    if (KIND === 'ice') { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(cx, cy - R * 0.9, R * 0.55, R * 0.18, 0, 0, 6.283); ctx.fill(); }
+    var sh = ctx.createRadialGradient(cx + LX * R * 0.9, cy + LY * R * 0.9, R * 0.3, cx, cy, R * 1.15); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(0.7, 'rgba(0,0,0,.25)'); sh.addColorStop(1, 'rgba(0,0,0,.75)'); ctx.fillStyle = sh; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+    ctx.restore();
+    ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = hexA(C1, 0.35 + near * 0.25); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI * 1.05 + LX * 0.3, Math.PI * 1.75 + LX * 0.3); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
+    if (KIND === 'ringed') { ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.35); ctx.strokeStyle = 'rgba(' + RING + ',.6)'; ctx.lineWidth = R * 0.22; ctx.beginPath(); ctx.ellipse(0, 0, R * 1.95, R * 1.95 * tilt, 0, 0, Math.PI); ctx.stroke(); ctx.strokeStyle = 'rgba(' + RING + ',.25)'; ctx.lineWidth = R * 0.08; ctx.beginPath(); ctx.ellipse(0, 0, R * 2.3, R * 2.3 * tilt, 0, 0, Math.PI); ctx.stroke(); ctx.restore(); }
+    if (KIND === 'moon') { var ma = reduce ? 1 : now / 4200, mxp = cx + Math.cos(ma) * R * 1.7, myp = cy + Math.sin(ma) * R * 0.45, mr = R * 0.16, front = Math.sin(ma) > 0; if (front || true) { var mg = ctx.createRadialGradient(mxp + LX * mr * 0.5, myp + LY * mr * 0.5, 0, mxp, myp, mr); mg.addColorStop(0, '#E6E8EE'); mg.addColorStop(0.6, '#4A4E5C'); mg.addColorStop(1, '#0A0C12'); ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mxp, myp, mr, 0, 6.283); ctx.fill(); } }
+    if (!reduce || !frame.once) { frame.once = true; requestAnimationFrame(frame); }
+  }
+  var host = cv.parentElement;
+  host.addEventListener('pointermove', function (e) { var r = cv.getBoundingClientRect(), nx = e.clientX - r.left, ny = e.clientY - r.top, t = performance.now(); if (mx >= 0 && lmt) { var dt = Math.max(8, t - lmt); cvx = cvx * 0.5 + Math.max(-3, Math.min(3, (nx - mx) / dt)) * 0.5; cvy = cvy * 0.5 + Math.max(-3, Math.min(3, (ny - my) / dt)) * 0.5; } lmt = t; mx = nx; my = ny; mxt = mx / r.width - 0.5; myt = my / r.height - 0.5; });
+  host.addEventListener('pointerleave', function () { mx = my = -1; mxt = myt = 0; });
+  if (window.ResizeObserver) new ResizeObserver(function () { field = null; }).observe(cv);
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
