@@ -1,0 +1,27 @@
+name: Wrong result
+description: ProtocolLint flagged something that is fine, or missed a real error
+labels: [bug]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong?
+      options: [False alarm (flagged a correct protocol), Missed error (passed a broken protocol), Crash or confusing message, Compiled script failed in the Opentrons App]
+    validations: {required: true}
+  - type: textarea
+    id: protocol
+    attributes:
+      label: Protocol
+      description: Paste the protocol or attach it. A water-and-dye version is fine; please remove anything confidential.
+      render: text
+    validations: {required: true}
+  - type: textarea
+    id: output
+    attributes:
+      label: ProtocolLint output
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `protocollint --version`, or "web studio"

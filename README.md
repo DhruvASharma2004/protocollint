@@ -1,5 +1,7 @@
 # ProtocolLint
 
+[![PyPI](https://img.shields.io/pypi/v/protocollint)](https://pypi.org/project/protocollint/) [![CI](https://github.com/DhruvASharma2004/protocollint/actions/workflows/ci.yml/badge.svg)](https://github.com/DhruvASharma2004/protocollint/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 **Pre-flight checks for Opentrons Flex protocols.** ProtocolLint replays your protocol step by step,
 tracking the volume in every well and every tip in every rack. It reports the mistakes that ruin runs
 (a reservoir drawn below its dead volume, an overflowing well, too few tips, a deck clash) with the exact
@@ -121,6 +123,14 @@ Thermocycler, cell seeding, DMSO compound plates, serum aliquoting, hit-picking,
 
 All 20 pass, and CI re-runs them on every push.
 
+### On real hardware (in progress)
+
+The simulator checks tips and liquid tracking, but not what the robot actually dispenses. The
+[`validation/`](validation/) folder holds a ten-run water-and-dye kit for a physical Flex: ready-to-load
+scripts, one printable run sheet per run, and a weighing table. The runs compare ProtocolLint's predicted
+volumes with gravimetric measurements and measure the real dead volume of a 12-well reservoir. Results will
+be published here when the runs are done. If you have a Flex and can run a few, please get in touch.
+
 ## Limits (read before trusting a run)
 
 - ProtocolLint models `transfer`-style steps. In imported Python scripts, loops, `aspirate`/`dispense`,
@@ -141,6 +151,15 @@ python scripts/build_web.py      # refresh docs/bundle.js after changing src/
 
 The web studio (`docs/index.html`) loads [Pyodide](https://pyodide.org) and runs this same Python package
 in the browser. Serve it with GitHub Pages from the `docs/` folder.
+
+## Feedback and citing
+
+Found a false alarm or a missed error? [Open an issue](https://github.com/DhruvASharma2004/protocollint/issues/new/choose)
+with the protocol (water-and-dye version is fine). To cite ProtocolLint, use GitHub's **Cite this repository**
+button, which reads `CITATION.cff`.
+
+ProtocolLint is part of [Dhruva](https://dhruvasharma2004.github.io/dhruva/), a studio of free, open-source
+tools for life science.
 
 ## License
 

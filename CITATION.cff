@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "ProtocolLint: pre-flight checks for Opentrons Flex protocols"
+abstract: "Replays an Opentrons Flex protocol step by step, tracking well volumes and tips, and reports dead-volume, overflow, tip and deck errors with the exact fix before a run."
+authors:
+  - family-names: Sharma
+    given-names: Dhruv Akhilesh
+    orcid: "https://orcid.org/0009-0008-2445-7976"
+    email: dhruva.bioin@gmail.com
+    affiliation: Dhruva
+repository-code: "https://github.com/DhruvASharma2004/protocollint"
+url: "https://dhruvasharma2004.github.io/dhruva/"
+license: Apache-2.0
+version: "0.2.0"
+date-released: "2026-12-04"
+keywords:
+  - lab automation
+  - Opentrons
+  - liquid handling
+  - protocol validation

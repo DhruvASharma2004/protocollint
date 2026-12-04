@@ -1,0 +1,14 @@
+name: Labware, module or feature request
+description: Ask for support for labware, a module, the OT-2 or a new check
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need, and what protocol is it for?
+    validations: {required: true}
+  - type: input
+    id: lab
+    attributes:
+      label: Lab or company (optional)
+      description: Helps decide what to build first.
