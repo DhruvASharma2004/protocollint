@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Pre-flight reports and run sheets: column headers marked for screen readers, a main landmark,
+  higher-contrast slot labels, and labware names escaped on run sheets.
 - Hardware validation run kit for a physical Opentrons Flex (`validation/`): nine protocols plus a slot for a
   user-supplied one, compiled scripts and printable run sheets.
 - Opt-in AI conversion of prose SOPs (`--convert`).
