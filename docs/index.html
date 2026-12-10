@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-wbDDFHtx1YiC9u6KdfzfDyd+d7iexePGgGBFctYZf5c=' 'sha256-HGnpLbl0sEqBQA8ceJJ+3hCyC8BlVkSwAUK/6VkOwLY=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ProtocolLint — pre-flight checks for Opentrons Flex protocols</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23020308%22/%3E%3Cellipse cx=%2232%22 cy=%2232%22 rx=%2226%22 ry=%227%22 fill=%22none%22 stroke=%22%237FE0D2%22 stroke-width=%223%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2213%22 fill=%22%237FE0D2%22/%3E%3C/svg%3E">
@@ -143,7 +144,7 @@ iframe{width:100%;height:420px;border:1px solid var(--line);background:#fff}
       </div>
       <div id="tab-code"><pre id="code" tabindex="0">Run a check to compile a lint-clean protocol.</pre>
         <div class="row mt8"><button type="button" id="dl-code" disabled>Download .py</button></div></div>
-      <div id="tab-report" hidden><iframe id="report" title="Pre-flight report"></iframe>
+      <div id="tab-report" hidden><iframe id="report" title="Pre-flight report" sandbox=""></iframe>
         <div class="row mt8"><button type="button" id="dl-report" disabled>Download report (.html)</button>
         <span class="hint">Open it and print to PDF to attach to your ELN entry.</span></div></div>
       <div id="tab-bench" hidden><div class="row"><button type="button" id="bench">Run benchmark</button>
@@ -159,7 +160,7 @@ iframe{width:100%;height:420px;border:1px solid var(--line);background:#fff}
 
 <script src="bundle.js"></script>
 <script>
-const PYODIDE_URL = window.PYODIDE_URL || "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/";
+const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let py = null, filename = "", last = null;
@@ -182,7 +183,7 @@ function drawDeck(deck){
     for (const c of [1,2,3,4]) {
       const s = r + c, items = (deck && deck[s]) || [];
       el.insertAdjacentHTML("beforeend", `<div class="slot${c === 4 ? " staging" : ""}"><span class="id">${s}</span>` +
-        items.map(it => `<span class="item k-${it.kind}" title="${esc(it.load_name || it.name)}">${esc(it.name)}</span>`).join("") + `</div>`);
+        items.map(it => `<span class="item k-${esc(it.kind)}" title="${esc(it.load_name || it.name)}">${esc(it.name)}</span>`).join("") + `</div>`);
     }
   }
 }
@@ -202,8 +203,8 @@ function render(d){
   const tips = Object.keys(r.tips_available).map(m => `${m} ${r.tips_used[m] || 0}/${r.tips_available[m]} tips`).join(", ");
   $("stats").textContent = `${d.name} · ${d.format} · ${r.errors} errors, ${r.warnings} warnings · ${tips} · ${r.aspirations} aspirations`;
   drawDeck(d.deck);
-  $("issues").innerHTML = r.issues.length ? r.issues.map(i => `<div class="issue ${i.severity}">
-      <span class="code">${i.severity} · ${esc(i.code)}</span><span class="where">${i.step_id ? esc(i.step_id) : ""}${i.line ? " · line " + i.line : ""}</span>
+  $("issues").innerHTML = r.issues.length ? r.issues.map(i => `<div class="issue ${esc(i.severity)}">
+      <span class="code">${esc(i.severity)} · ${esc(i.code)}</span><span class="where">${i.step_id ? esc(i.step_id) : ""}${i.line ? " · line " + esc(i.line) : ""}</span>
       <div>${esc(i.message)}</div>${i.fix ? `<div class="fix"><b>Fix:</b> ${esc(i.fix)}</div>` : ""}</div>`).join("")
     : `<div class="issue INFO"><span class="code">ALL CLEAR</span><div>No errors or warnings. The compiled script is ready to load into the Opentrons App for analysis.</div></div>`;
   $("code").textContent = d.compiled || "Not compiled: fix the errors listed under Findings.";
@@ -227,7 +228,7 @@ $("bench").onclick = () => {
   const rows = JSON.parse(py.runPython("benchmarks_json()"));
   const ok = rows.filter(r => r.ok).length;
   $("bench-out").innerHTML = `<p><b>${ok}/${rows.length}</b> benchmarks verified in this browser.</p><table><tr><th>ID</th><th>Assay</th><th>Result</th></tr>` +
-    rows.map(r => `<tr><td>${r.id}</td><td>${esc(r.title)}</td><td class="${r.ok ? "ok" : "bad"}">${r.ok ? "verified" : "failed " + esc(r.detail)}</td></tr>`).join("") + "</table>";
+    rows.map(r => `<tr><td>${esc(r.id)}</td><td>${esc(r.title)}</td><td class="${r.ok ? "ok" : "bad"}">${r.ok ? "verified" : "failed " + esc(r.detail)}</td></tr>`).join("") + "</table>";
 };
 
 (async () => {
